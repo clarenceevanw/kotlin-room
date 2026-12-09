@@ -11,11 +11,13 @@
     <EditText
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:hint="Judul Note"
         android:id="@+id/etJudul" />
 
     <EditText
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:hint="Deskripsi Note"
         android:id="@+id/etDeskripsi" />
     
     <Button
