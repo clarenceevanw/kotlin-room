@@ -7,23 +7,27 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.recyclerview.widget.LinearLayoutManager
 import com.codelab.c14240069.myfirstroom.database.Note
 import com.codelab.c14240069.myfirstroom.database.NoteRoomDatabase
 import com.codelab.c14240069.myfirstroom.databinding.ActivityMainBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private lateinit var DB: NoteRoomDatabase
 
+    private lateinit var adapterN: adapterNote
     private var arNote: MutableList<Note> = mutableListOf()
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(layoutInflater)
         DB = NoteRoomDatabase.getDatabase(this)
+        adapterN = adapterNote(arNote)
         setContentView(binding.root)
         ViewCompat.setOnApplyWindowInsetsListener(binding.main) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -35,13 +39,35 @@ class MainActivity : AppCompatActivity() {
         _fabAdd.setOnClickListener {
             startActivity(Intent(this, TambahData::class.java))
         }
+
+        binding.rvNotes.layoutManager = LinearLayoutManager(this)
+        binding.rvNotes.adapter = adapterN
+
+        adapterN.setOnItemClickCallback(
+            object : adapterNote.OnItemClickCallback {
+                override fun delData(note: Note) {
+                    CoroutineScope(Dispatchers.IO).launch {
+                        DB.noteDao().delete(note)
+                        val notes = DB.noteDao().selectAll()
+                        Log.d("data ROOM", notes.toString())
+
+                        withContext(Dispatchers.Main) {
+                            adapterN.isiData(notes)
+                        }
+                    }
+                }
+            }
+        )
     }
 
     override fun onStart() {
         super.onStart()
-        CoroutineScope(Dispatchers.Main).async {
+        CoroutineScope(Dispatchers.IO).launch {
             arNote = DB.noteDao().selectAll()
             Log.d("data ROOM", arNote.toString())
+            withContext(Dispatchers.Main) {
+                adapterN.isiData(arNote)
+            }
         }
     }
 }

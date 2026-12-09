@@ -8,7 +8,7 @@ import com.codelab.c14240069.myfirstroom.database.Note
 import com.codelab.c14240069.myfirstroom.databinding.RvItemBinding
 
 class adapterNote (private val listNote: MutableList<Note>) : RecyclerView.Adapter<adapterNote.ListViewHolder>(){
-    var onItemClickCallback: OnItemClickCallback? = null
+    private var onItemClickCallback: OnItemClickCallback? = null
 
     interface OnItemClickCallback {
         fun delData(note: Note)
